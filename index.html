@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PX Management System | Enterprise Dashboard</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --primary: #2563eb; --sidebar: #1e293b; --bg: #f8fafc; 
+            --card: #ffffff; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; 
+            --text-main: #334155; --text-light: #64748b; --border: #e2e8f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background: var(--bg); color: var(--text-main); overflow: hidden; }
+        
+        /* Sidebar (Enterprise Look) */
+        .sidebar { width: 260px; background: var(--sidebar); color: #f8fafc; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 22px 20px; font-size: 1.1rem; font-weight: 700; color: #fff; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 10px; letter-spacing: 0.5px;}
+        .menu-label { padding: 20px 20px 10px; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; font-weight: 600; letter-spacing: 1px; }
+        .menu-item { padding: 12px 20px; color: #cbd5e1; cursor: pointer; display: flex; gap: 12px; align-items: center; transition: 0.2s; font-size: 0.9rem; font-weight: 500; }
+        .menu-item:hover { background: #334155; color: #fff; }
+        .menu-item.active { background: var(--primary); color: #fff; border-left: none; font-weight: 600; }
+        
+        /* Main Workspace */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        /* Topbar */
+        .topbar { background: var(--card); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
+        .topbar-left { display: flex; align-items: center; gap: 20px; }
+        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--success); }
+        #live-clock { font-weight: 600; color: var(--text-main); font-size: 0.95rem; background: #f1f5f9; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);}
+        .user-profile { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 500;}
+        .avatar { width: 32px; height: 32px; background: #e0e7ff; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+        .dashboard-container { padding: 30px; display: flex; flex-direction: column; gap: 25px; }
+        
+        /* Section Headers */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .section-title { font-size: 1.15rem; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+
+        /* KPI Grid (System Metrics) */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .kpi-card { background: var(--card); padding: 20px; border-radius: 8px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .kpi-header { display: flex; justify-content: space-between; align-items: center; color: var(--text-light); font-size: 0.85rem; font-weight: 600; }
+        .kpi-value { font-size: 1.7rem; font-weight: 700; color: #0f172a; display: flex; align-items: baseline; gap: 8px; }
+        .trend { font-size: 0.8rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+        .trend.up { background: #dcfce7; color: #166534; }
+        .trend.down { background: #fee2e2; color: #991b1b; }
+
+        /* Main Grid: Action Desk + Tracker */
+        .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card { background: var(--card); border-radius: 8px; padding: 25px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+
+        /* Interactive Table Controls */
+        .controls { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .search-wrapper { position: relative; width: 250px; }
+        .search-wrapper i { position: absolute; left: 12px; top: 10px; color: var(--text-light); font-size: 0.9rem; }
+        input[type="text"] { padding: 9px 15px 9px 35px; border: 1px solid var(--border); border-radius: 6px; outline: none; font-size: 0.85rem; width: 100%; transition: 0.2s; }
+        input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        
+        .add-form { display: flex; gap: 10px; }
+        .add-form input[type="text"] { padding: 9px 12px; width: 140px; }
+        .btn { padding: 9px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; }
+
+        /* Table Styling */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 15px; border-bottom: 2px solid var(--border); color: var(--text-light); font-size: 0.8rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        td { padding: 15px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.9rem; }
+        tr:hover { background: #f8fafc; }
+        .patient-id { font-size: 0.75rem; color: var(--text-light); display: block; margin-top: 3px; }
+        
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .wait-time { font-weight: 700; font-size: 1.05rem; }
+
+        /* Feedback Tracker */
+        .tracker-item { display: flex; gap: 15px; margin-bottom: 22px; position: relative; }
+        .tracker-item::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: -22px; width: 2px; background: var(--border); z-index: 1; }
+        .tracker-item:last-child::before { display: none; }
+        .t-icon { width: 28px; height: 28px; border-radius: 50%; background: #e0e7ff; color: var(--primary); display: flex; align-items: center; justify-content: center; z-index: 2; font-size: 0.75rem; font-weight: bold; border: 2px solid var(--card); }
+        .t-icon.active { background: var(--primary); color: white; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+        .t-content h4 { font-size: 0.9rem; margin-bottom: 4px; color: #0f172a; }
+        .t-content p { font-size: 0.8rem; color: var(--text-light); line-height: 1.4; }
+
+        /* Toast */
+        #toast { visibility: hidden; min-width: 300px; background-color: #1e293b; color: #fff; border-radius: 6px; padding: 16px 20px; position: fixed; z-index: 100; right: 30px; bottom: 30px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; transform: translateY(20px); font-size: 0.9rem; display: flex; align-items: center; gap: 12px; }
+        #toast i { color: var(--success); font-size: 1.2rem; }
+        #toast.show { visibility: visible; opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-notes-medical"></i> CareFlow PX
+        </div>
+        
+        <div class="menu-label">Operations</div>
+        <div class="menu-item active"><i class="fa-solid fa-tower-broadcast"></i> Live Operations</div>
+        <div class="menu-item"><i class="fa-solid fa-users"></i> Patient Directory</div>
+        <div class="menu-item"><i class="fa-solid fa-calendar-check"></i> Appointments</div>
+        
+        <div class="menu-label">Analytics & Quality</div>
+        <div class="menu-item"><i class="fa-solid fa-chart-line"></i> Performance Metrics</div>
+        <div class="menu-item"><i class="fa-solid fa-rotate"></i> Closed-Loop Feedback</div>
+        <div class="menu-item"><i class="fa-solid fa-gear"></i> System Settings</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <span style="font-weight: 600; color: #0f172a; font-size: 1.1rem;">Main Consultation Wing</span>
+                <span style="font-size: 0.85rem; color: var(--text-light); display: flex; align-items: center; gap: 6px;">
+                    <span class="status-dot"></span> System Online
+                </span>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div id="live-clock"><i class="fa-regular fa-clock" style="color: var(--text-light);"></i> 00:00:00</div>
+                <div class="user-profile">
+                    <div class="avatar">SR</div>
+                    <div>
+                        <div style="line-height: 1.2;">Sahil Rhah</div>
+                        <div style="font-size: 0.75rem; color: var(--text-light);">Service Dept. Head</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            
+            <!-- Real-time Metrics (Functional View of Pilot Data) -->
+            <div>
+                <div class="section-header">
+                    <div class="section-title">Current Month PX Metrics</div>
+                    <button class="btn btn-outline"><i class="fa-solid fa-download"></i> Export Report</button>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header"><span>Overall Experience</span> <i class="fa-solid fa-star" style="color: var(--warning);"></i></div>
+                        <div class="kpi-value">4.2 <span style="font-size: 0.9rem; color: var(--text-light); font-weight: 500;">/ 5.0</span></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header"><span>Proactive Updates</span> <i class="fa-solid fa-comment-sms" style="color: var(--primary);"></i></div>
+                        <div class="kpi-value">82% <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 18%</span></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header"><span>Avg Wait Variance</span> <i class="fa-solid fa-stopwatch" style="color: var(--danger);"></i></div>
+                        <div class="kpi-value">-12m <span class="trend up"><i class="fa-solid fa-arrow-down"></i> Improv</span></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header"><span>Protocol Compliance</span> <i class="fa-solid fa-clipboard-check" style="color: var(--success);"></i></div>
+                        <div class="kpi-value">86% <span style="font-size: 0.85rem; color: var(--text-light); font-weight: 500; margin-left: auto;">Staff Adoption</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Operational Grid -->
+            <div class="main-grid">
+                
+                <!-- Communication Action Desk -->
+                <div class="card">
+                    <div class="section-header">
+                        <div class="section-title">Active Patient Queue (Communication Desk)</div>
+                    </div>
+                    
+                    <div class="controls">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Search patient ID or name...">
+                        </div>
+                        <div class="add-form">
+                            <input type="text" id="newPatientName" placeholder="Patient Name">
+                            <input type="text" id="newPatientDept" placeholder="Department">
+                            <button class="btn btn-primary" onclick="addPatient()"><i class="fa-solid fa-user-plus"></i> Check-in</button>
+                        </div>
+                    </div>
+
+                    <table id="patientTable">
+                        <thead>
+                            <tr>
+                                <th>Patient Info</th>
+                                <th>Location</th>
+                                <th>Wait Time</th>
+                                <th>Status</th>
+                                <th>Action required</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td><strong>Ramesh Kumar</strong><span class="patient-id">ID: P-90812</span></td>
+                                <td>Cardiology</td>
+                                <td><span class="wait-time timer" data-time="24">24</span>m</td>
+                                <td><span class="badge badge-warning status-badge"><i class="fa-solid fa-hourglass-half"></i> Waiting</span></td>
+                                <td><button class="btn btn-outline action-btn" onclick="sendSMS(this, 'Ramesh Kumar')"><i class="fa-solid fa-paper-plane"></i> Send Update</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sunita Mehta</strong><span class="patient-id">ID: P-90815</span></td>
+                                <td>Radiology</td>
+                                <td><span class="wait-time timer" data-time="5">5</span>m</td>
+                                <td><span class="badge badge-success status-badge"><i class="fa-solid fa-check"></i> On Time</span></td>
+                                <td><button class="btn btn-outline action-btn" onclick="sendSMS(this, 'Sunita Mehta')"><i class="fa-solid fa-paper-plane"></i> Send Update</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Service Improvement Loop -->
+                <div class="card">
+                    <div class="section-header">
+                        <div class="section-title">Service Improvement Loop</div>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 20px;">Tracking continuous process improvements based on patient feedback algorithms.</div>
+                    
+                    <div class="tracker-item">
+                        <div class="t-icon active"><i class="fa-solid fa-ear-listen"></i></div>
+                        <div class="t-content">
+                            <h4>Data Collection & Synthesis</h4>
+                            <p>Automated surveys & observation logs compiled.</p>
+                        </div>
+                    </div>
+                    <div class="tracker-item">
+                        <div class="t-icon active"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <div class="t-content">
+                            <h4>Protocol Deployment</h4>
+                            <p>Wait-time update protocols actively running in system.</p>
+                        </div>
+                    </div>
+                    <div class="tracker-item">
+                        <div class="t-icon active"><i class="fa-solid fa-chart-column"></i></div>
+                        <div class="t-content">
+                            <h4>Measurement Phase</h4>
+                            <p>Current pilot data is being tracked automatically.</p>
+                        </div>
+                    </div>
+                    <div class="tracker-item">
+                        <div class="t-icon"><i class="fa-solid fa-arrows-rotate"></i></div>
+                        <div class="t-content">
+                            <h4>Monthly Review Required</h4>
+                            <p>Scheduled review with department heads pending.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Toast Notification -->
+    <div id="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <div>
+            <div style="font-weight: 600; margin-bottom: 3px;">System Alert</div>
+            <div style="color: #cbd5e1;">Proactive wait-time update sent to <span id="toast-name" style="color: white; font-weight: 600;"></span>.</div>
+        </div>
+    </div>
+
+    <!-- Functional Scripts -->
+    <script>
+        // 1. Live Clock
+        function updateClock() {
+            const now = new Date();
+            let timeString = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('live-clock').innerHTML = '<i class="fa-regular fa-clock" style="color: var(--text-light);"></i> ' + timeString;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // 2. Auto-Incrementing Timers (Software Demo Simulation)
+        setInterval(() => {
+            let timers = document.querySelectorAll('.timer');
+            timers.forEach(timer => {
+                let currentTime = parseInt(timer.getAttribute('data-time'));
+                currentTime += 1;
+                timer.setAttribute('data-time', currentTime);
+                timer.innerText = currentTime;
+
+                let row = timer.closest('tr');
+                let badge = row.querySelector('.status-badge');
+                if(currentTime >= 25 && badge.innerText !== ' Informed') {
+                    badge.className = 'badge badge-danger status-badge';
+                    badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Delayed';
+                } else if(currentTime >= 15 && badge.innerText !== ' Informed') {
+                    badge.className = 'badge badge-warning status-badge';
+                    badge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Waiting';
+                }
+            });
+        }, 4000); 
+
+        // 3. System Notification (Toast)
+        function sendSMS(btn, patientName) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-name").innerText = patientName;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3500);
+
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Sent';
+            btn.className = 'btn btn-success action-btn';
+            btn.disabled = true;
+
+            let row = btn.closest('tr');
+            let badge = row.querySelector('.status-badge');
+            badge.className = 'badge badge-success status-badge';
+            badge.innerHTML = '<i class="fa-solid fa-check-double"></i> Informed';
+            row.style.backgroundColor = '#f0fdf4';
+        }
+
+        // 4. System Check-in (Add Patient)
+        function addPatient() {
+            const name = document.getElementById('newPatientName').value;
+            const dept = document.getElementById('newPatientDept').value;
+            if(!name || !dept) return alert('System requires both Name and Department for check-in.');
+
+            const randomID = Math.floor(Math.random() * 90000) + 10000;
+            const tbody = document.getElementById('tableBody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><strong>${name}</strong><span class="patient-id">ID: P-${randomID}</span></td>
+                <td>${dept}</td>
+                <td><span class="wait-time timer" data-time="0">0</span>m</td>
+                <td><span class="badge badge-success status-badge"><i class="fa-solid fa-check"></i> Arrived</span></td>
+                <td><button class="btn btn-outline action-btn" onclick="sendSMS(this, '${name}')"><i class="fa-solid fa-paper-plane"></i> Send Update</button></td>
+            `;
+            tbody.insertBefore(newRow, tbody.firstChild);
+            
+            document.getElementById('newPatientName').value = '';
+            document.getElementById('newPatientDept').value = '';
+        }
+
+        // 5. System Search Filter
+        function searchTable() {
+            let filter = document.getElementById("searchInput").value.toUpperCase();
+            let rows = document.getElementById("patientTable").getElementsByTagName("tr");
+            for (let i = 1; i < rows.length; i++) {
+                let nameColumn = rows[i].getElementsByTagName("td")[0];
+                if (nameColumn) {
+                    let txtValue = nameColumn.textContent || nameColumn.innerText;
+                    rows[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
