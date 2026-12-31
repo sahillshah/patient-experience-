@@ -290,10 +290,10 @@
 
                 let row = timer.closest('tr');
                 let badge = row.querySelector('.status-badge');
-                if(currentTime >= 25 && badge.innerText !== ' Informed') {
+                if(currentTime >= 25 && !row.querySelector('.action-btn').disabled) {
                     badge.className = 'badge badge-danger status-badge';
                     badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Delayed';
-                } else if(currentTime >= 15 && badge.innerText !== ' Informed') {
+                } else if(currentTime >= 15 && !row.querySelector('.action-btn').disabled) {
                     badge.className = 'badge badge-warning status-badge';
                     badge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Waiting';
                 }
