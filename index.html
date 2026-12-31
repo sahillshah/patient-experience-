@@ -328,12 +328,16 @@
             const tbody = document.getElementById('tableBody');
             const newRow = document.createElement('tr');
             newRow.innerHTML = `
-                <td><strong>${name}</strong><span class="patient-id">ID: P-${randomID}</span></td>
-                <td>${dept}</td>
+                <td><strong></strong><span class="patient-id">ID: P-${randomID}</span></td>
+                <td class="dept"></td>
                 <td><span class="wait-time timer" data-time="0">0</span>m</td>
                 <td><span class="badge badge-success status-badge"><i class="fa-solid fa-check"></i> Arrived</span></td>
-                <td><button class="btn btn-outline action-btn" onclick="sendSMS(this, '${name}')"><i class="fa-solid fa-paper-plane"></i> Send Update</button></td>
+                <td><button class="btn btn-outline action-btn"><i class="fa-solid fa-paper-plane"></i> Send Update</button></td>
             `;
+            newRow.querySelector('strong').textContent = name;
+            newRow.querySelector('.dept').textContent = dept;
+            const updateButton = newRow.querySelector('.action-btn');
+            updateButton.addEventListener('click', () => sendSMS(updateButton, name));
             tbody.insertBefore(newRow, tbody.firstChild);
             
             document.getElementById('newPatientName').value = '';
