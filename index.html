@@ -181,7 +181,7 @@
                     <div class="controls">
                         <div class="search-wrapper">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Search patient ID or name...">
+                            <input type="text" id="searchInput" oninput="searchTable()" placeholder="Search patient ID or name...">
                         </div>
                         <div class="add-form">
                             <input type="text" id="newPatientName" placeholder="Patient Name">
@@ -335,6 +335,7 @@
                 <td><button class="btn btn-outline action-btn" onclick="sendSMS(this, '${name}')"><i class="fa-solid fa-paper-plane"></i> Send Update</button></td>
             `;
             tbody.insertBefore(newRow, tbody.firstChild);
+            searchTable();
             
             document.getElementById('newPatientName').value = '';
             document.getElementById('newPatientDept').value = '';
@@ -342,7 +343,7 @@
 
         // 5. System Search Filter
         function searchTable() {
-            let filter = document.getElementById("searchInput").value.toUpperCase();
+            let filter = document.getElementById("searchInput").value.trim().toUpperCase();
             let rows = document.getElementById("patientTable").getElementsByTagName("tr");
             for (let i = 1; i < rows.length; i++) {
                 let nameColumn = rows[i].getElementsByTagName("td")[0];
